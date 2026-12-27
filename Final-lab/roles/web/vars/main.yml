@@ -1,7 +1,0 @@
----
-web_package: nginx
-web_files:
-  - about.html
-  - style.css
-web_template: index.html.j2
-my_message: "Hi ENG:Mostafa Yehia, I have completed the Final Lab successfully! 🎉"

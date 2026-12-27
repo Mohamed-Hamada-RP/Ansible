@@ -1,77 +1,70 @@
-# Ansible Web Server Labs
+# Ansible Day 1 Labs
 
-This repository contains three Ansible examples that install Nginx on Ubuntu
-hosts and publish static web content. The `Final-lab` example also renders a
-Jinja2 template with a configurable message and the name of the host serving
-the page. Its chat-style page is a static demonstration; it does not send or
-store messages.
+Small Ansible examples for ad-hoc commands, playbooks, built-in modules, and
+deploying a static page with Nginx.
 
-## Repository layout
+## Files
 
-- `Appling_on_Roles/` — deploys files from a role and restarts Nginx when the
-  files change.
-- `Appling_on_Handlers/` — uses an Ansible handler to restart Nginx only when
-  package or file changes require it.
-- `Final-lab/` — deploys the static files and renders `index.html.j2`, using
-  values from `roles/web/vars/main.yml`.
-- `inventory.ini` — the default inventory configured in `ansible.cfg`.
-- `Dockerfile` — builds an Ubuntu SSH target for an isolated lab environment.
-- `ScreenShots/` — screenshots of the lab runs and deployed page.
-
-Each example has its own `site.yml` and `roles/web` role.
+- `adhoc.sh` — example ad-hoc commands, including a connectivity check.
+- `hamada-first-playbook.yml` — refreshes the APT package cache on all
+  inventory hosts.
+- `explore-modules.yml` — creates a group and user, manages `/etc/motd`, and
+  installs `curl` on the `web_servers` group.
+- `modules.yml` — installs Nginx, copies `files/index.html` to the default web
+  root, ensures the service is running, and checks the page response.
+- `ScreenShots/` — screenshots from the module examples.
 
 ## Requirements
 
 - Ansible installed on the control machine.
-- Ubuntu targets reachable over SSH, with Python 3 and privilege escalation
-  available.
-- A public SSH key installed on each target that matches the private key at
-  `~/.ssh/devops`, as configured in `ansible.cfg`.
+- SSH access to the target hosts and Python 3 on each host.
+- Ubuntu or another Debian-based distribution for the playbooks that use APT.
+- A remote account with sudo privileges. The playbooks request privilege
+  escalation with `become`.
 
-Before running a playbook, update the example host addresses in `inventory.ini`
-to match your targets. The default inventory uses the `web_servers` group.
-Ansible connects as `hamada` and uses `become` by default.
+## Configure your inventory
 
-## Run a lab
+Create an `inventory.ini` in the project root and replace the example address
+with the address of a host you are authorized to manage:
 
-Run commands from the repository root:
-
-```bash
-ansible-playbook Appling_on_Roles/site.yml
-ansible-playbook Appling_on_Handlers/site.yml
-ansible-playbook Final-lab/site.yml
+```ini
+[web_servers]
+web1 ansible_host=192.0.2.10
 ```
 
-To check a playbook's syntax without connecting to hosts:
+`192.0.2.10` is a documentation-only example address. Set the SSH user and
+private key using your own values; for example, pass `-u ubuntu` and
+`--private-key ~/.ssh/id_ed25519` to Ansible commands below. Do not put private
+key contents in the inventory or commit credentials to the repository.
+
+## Run the playbooks
+
+From the project root, test SSH connectivity and check playbook syntax:
 
 ```bash
-ansible-playbook --syntax-check Final-lab/site.yml
+ansible web_servers -i inventory.ini -u ubuntu \
+  --private-key ~/.ssh/id_ed25519 -m ansible.builtin.ping
+
+ansible-playbook -i inventory.ini --syntax-check hamada-first-playbook.yml
+ansible-playbook -i inventory.ini --syntax-check explore-modules.yml
+ansible-playbook -i inventory.ini --syntax-check modules.yml
 ```
 
-After the final lab succeeds, open a target host's web address in a browser.
-The page displays the configured message and the serving host's inventory name.
-
-## Docker lab target
-
-The Dockerfile requires the public key corresponding to `~/.ssh/devops`:
+Run a playbook against your configured hosts:
 
 ```bash
-docker build \
-  --build-arg SSH_PUBLIC_KEY="$(cat ~/.ssh/devops.pub)" \
-  -t ansible-target .
+ansible-playbook -i inventory.ini -u ubuntu \
+  --private-key ~/.ssh/id_ed25519 hamada-first-playbook.yml
+ansible-playbook -i inventory.ini -u ubuntu \
+  --private-key ~/.ssh/id_ed25519 explore-modules.yml
+ansible-playbook -i inventory.ini -u ubuntu \
+  --private-key ~/.ssh/id_ed25519 modules.yml
 ```
 
-The image grants `hamada` passwordless sudo for Ansible privilege escalation.
-Use it only as a disposable, isolated lab target; do not expose it to an
-untrusted network or use it as a production image. Configure the inventory
-addresses and SSH connectivity for however you run the container.
+The Nginx playbook verifies that the page it serves contains `Day 1`. After it
+completes, open the target host's address in a browser to view the page.
 
-## Screenshots
+## Ad-hoc commands
 
-### Deployed final-lab page
-
-![Final Lab web page](ScreenShots/Applying_the_FinalLab_2.3.png)
-
-### Successful final-lab run
-
-![Successful Final Lab playbook run](ScreenShots/Final_Lap_1_after%20some%20edits.png)
+The commands in `adhoc.sh` are examples. Update their inventory, SSH user, and
+key arguments to match your setup before running them.
