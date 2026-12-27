@@ -1,0 +1,25 @@
+---
+- name: Conditions lab
+  hosts: web_servers
+  vars:
+    restart_nginx: true
+  tasks:
+    - name: Install nginx on Ubuntu
+      ansible.builtin.apt:
+        name: nginx
+        update_cache: true
+      when: ansible_facts['distribution'] == "Ubuntu"
+
+    - name: Install apache2 on Debian
+      ansible.builtin.apt:
+        name: apache2
+        update_cache: true
+      when: ansible_facts['distribution'] == "Debian"
+
+    - name: Restart nginx on Ubuntu when the variable is true
+      ansible.builtin.service:
+        name: nginx
+        state: restarted
+      when:
+        - ansible_facts['distribution'] == "Ubuntu"
+        - restart_nginx | bool

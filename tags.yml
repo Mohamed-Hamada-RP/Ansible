@@ -1,0 +1,17 @@
+---
+- name: Tags lab
+  hosts: web_servers
+  tasks:
+    - name: Update the apt cache
+      ansible.builtin.apt:
+        update_cache: true
+      tags: update
+
+    - name: Install nginx
+      ansible.builtin.apt:
+        name: nginx
+      tags: install
+
+    - name: Always runs
+      ansible.builtin.ping:
+      tags: always

@@ -1,0 +1,22 @@
+---
+- name: Loops lab
+  hosts: web_servers
+  tasks:
+    - name: Install the latest versions
+      ansible.builtin.apt:
+        name: "{{ item }}"
+        state: latest
+        update_cache: true
+      loop:
+        - nginx
+        - mariadb-server
+        - curl
+
+    - name: Different action for each package
+      ansible.builtin.apt:
+        name: "{{ item.name }}"
+        state: "{{ item.state }}"
+      loop:
+        - { name: nginx, state: present }
+        - { name: mariadb-server, state: latest }
+        - { name: curl, state: absent }

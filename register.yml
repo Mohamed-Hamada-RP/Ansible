@@ -1,0 +1,20 @@
+---
+- name: Register and when lab
+  hosts: web_servers
+  gather_facts: false
+  tasks:
+    - name: Install nginx
+      ansible.builtin.apt:
+        name: nginx
+        update_cache: true
+      register: install_result
+
+    - name: Show the registered variable
+      ansible.builtin.debug:
+        var: install_result
+
+    - name: Restart nginx when installation changed the host
+      ansible.builtin.service:
+        name: nginx
+        state: restarted
+      when: install_result is changed

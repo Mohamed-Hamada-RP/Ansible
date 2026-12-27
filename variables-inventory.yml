@@ -1,0 +1,10 @@
+---
+# Values come from [all:vars] in inventory.ini, or from -e
+- name: Variables from inventory or command line
+  hosts: web_servers
+  tasks:
+    - name: Manage the package
+      ansible.builtin.apt:
+        name: "{{ package_name }}"
+        state: "{{ package_version }}"
+        update_cache: true

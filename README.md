@@ -1,70 +1,95 @@
-# Ansible Day 1 Labs
+# Ansible Day 2 Labs
 
-Small Ansible examples for ad-hoc commands, playbooks, built-in modules, and
-deploying a static page with Nginx.
-
-## Files
-
-- `adhoc.sh` — example ad-hoc commands, including a connectivity check.
-- `hamada-first-playbook.yml` — refreshes the APT package cache on all
-  inventory hosts.
-- `explore-modules.yml` — creates a group and user, manages `/etc/motd`, and
-  installs `curl` on the `web_servers` group.
-- `modules.yml` — installs Nginx, copies `files/index.html` to the default web
-  root, ensures the service is running, and checks the page response.
-- `ScreenShots/` — screenshots from the module examples.
+Hands-on Ansible examples covering loops, registered results, conditions, tags,
+and variables. The included Dockerfile provides a local Ubuntu SSH target for
+practice; do not use this intentionally permissive lab image in production.
 
 ## Requirements
 
-- Ansible installed on the control machine.
-- SSH access to the target hosts and Python 3 on each host.
-- Ubuntu or another Debian-based distribution for the playbooks that use APT.
-- A remote account with sudo privileges. The playbooks request privilege
-  escalation with `become`.
+- Docker
+- Ansible on the control machine
+- An SSH key pair (the public key is passed to the image at build time)
 
-## Configure your inventory
+The examples use APT and are intended for Ubuntu/Debian targets.
 
-Create an `inventory.ini` in the project root and replace the example address
-with the address of a host you are authorized to manage:
+## Start the local lab hosts
 
-```ini
-[web_servers]
-web1 ansible_host=192.0.2.10
-```
-
-`192.0.2.10` is a documentation-only example address. Set the SSH user and
-private key using your own values; for example, pass `-u ubuntu` and
-`--private-key ~/.ssh/id_ed25519` to Ansible commands below. Do not put private
-key contents in the inventory or commit credentials to the repository.
-
-## Run the playbooks
-
-From the project root, test SSH connectivity and check playbook syntax:
+From the repository root, build the target image using your public key:
 
 ```bash
-ansible web_servers -i inventory.ini -u ubuntu \
-  --private-key ~/.ssh/id_ed25519 -m ansible.builtin.ping
-
-ansible-playbook -i inventory.ini --syntax-check hamada-first-playbook.yml
-ansible-playbook -i inventory.ini --syntax-check explore-modules.yml
-ansible-playbook -i inventory.ini --syntax-check modules.yml
+docker build \
+  --build-arg SSH_PUBLIC_KEY="$(cat ~/.ssh/id_ed25519.pub)" \
+  -t ansible-lab-target .
 ```
 
-Run a playbook against your configured hosts:
+Start two containers on separate local SSH ports:
 
 ```bash
-ansible-playbook -i inventory.ini -u ubuntu \
-  --private-key ~/.ssh/id_ed25519 hamada-first-playbook.yml
-ansible-playbook -i inventory.ini -u ubuntu \
-  --private-key ~/.ssh/id_ed25519 explore-modules.yml
-ansible-playbook -i inventory.ini -u ubuntu \
-  --private-key ~/.ssh/id_ed25519 modules.yml
+docker run -d --name ansible-host1 -p 127.0.0.1:2222:22 ansible-lab-target
+docker run -d --name ansible-host2 -p 127.0.0.1:2223:22 ansible-lab-target
 ```
 
-The Nginx playbook verifies that the page it serves contains `Day 1`. After it
-completes, open the target host's address in a browser to view the page.
+The [inventory.ini](./inventory.ini) targets these ports. The default SSH key
+path is `~/.ssh/devops`, configured in [ansible.cfg](./ansible.cfg). Either
+copy/use a key at that path or override it in Ansible commands:
 
-## Ad-hoc commands
+```bash
+ansible web_servers -m ansible.builtin.ping \
+  --private-key ~/.ssh/id_ed25519
+```
 
-The commands in `adhoc.sh` are examples. Update their inventory, SSH user, and
-key arguments to match your setup before running them.
+To stop and remove the lab containers when finished:
+
+```bash
+docker rm -f ansible-host1 ansible-host2
+```
+
+## Playbooks
+
+| File | Demonstrates |
+| --- | --- |
+| [loops.yml](./loops.yml) | Looping over packages and per-item package states |
+| [register.yml](./register.yml) | Capturing a task result and conditionally restarting a service |
+| [tags.yml](./tags.yml) | Selecting tasks with tags; the `always` task runs by default |
+| [when.yml](./when.yml) | Conditional tasks based on OS facts and a Boolean variable |
+| [variables-playbook.yml](./variables-playbook.yml) | Variables declared in a play |
+| [variables-inventory.yml](./variables-inventory.yml) | Variables supplied by inventory or the command line |
+
+All playbooks target the `web_servers` group. `ansible.cfg` also enables
+privilege escalation, which is needed for package and service changes.
+
+## Validate and run
+
+Check syntax without connecting to hosts:
+
+```bash
+ansible-playbook --syntax-check loops.yml
+ansible-playbook --syntax-check register.yml
+ansible-playbook --syntax-check tags.yml
+ansible-playbook --syntax-check when.yml
+ansible-playbook --syntax-check variables-playbook.yml
+ansible-playbook --syntax-check variables-inventory.yml
+```
+
+Run a playbook:
+
+```bash
+ansible-playbook loops.yml
+```
+
+Run only tasks tagged `install`, or supply variable values on the command line:
+
+```bash
+ansible-playbook tags.yml --tags install
+ansible-playbook variables-inventory.yml \
+  -e package_name=nginx -e package_version=present
+```
+
+The inventory defaults set `package_name` to `nginx` and
+`package_version` to `present`; command-line extra variables override them.
+
+## Lab safety
+
+The container grants its `hamada` account passwordless sudo to make the
+exercises straightforward. Keep these containers local and disposable. The
+Docker build requires a public SSH key; never pass or commit a private key.
