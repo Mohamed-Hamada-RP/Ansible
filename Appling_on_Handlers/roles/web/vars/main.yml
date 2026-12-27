@@ -1,0 +1,5 @@
+---
+web_package: nginx
+web_files:
+  - about.html
+  - style.css

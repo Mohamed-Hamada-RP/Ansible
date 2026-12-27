@@ -1,0 +1,5 @@
+---
+- name: Apply the web role
+  hosts: web_servers
+  roles:
+    - web

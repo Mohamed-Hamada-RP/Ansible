@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>WhatsApp Web — Chat mockup</title>
+    <link rel="stylesheet" href="/style.css">
+  </head>
+  <body>
+    <main class="app" aria-label="WhatsApp chat mockup">
+      <aside class="sidebar">
+        <header class="sidebar-top">
+          <div class="my-avatar" aria-label="Your profile">H</div>
+          <nav class="top-actions" aria-label="Chat controls">
+            <a href="#" aria-label="New chat">✎</a>
+            <a href="#" aria-label="More options">⋮</a>
+          </nav>
+        </header>
+
+        <div class="search-wrap">
+          <label class="search-box">
+            <span aria-hidden="true">⌕</span>
+            <input type="search" placeholder="Search or start a new chat" aria-label="Search chats">
+          </label>
+        </div>
+
+        <nav class="chat-list" aria-label="Conversations">
+          <a class="chat-item" href="#conversation">
+            <div class="avatar avatar-hamada" aria-hidden="true">H</div>
+            <div class="chat-copy">
+              <div class="chat-line"><strong>Hamada</strong><time>10:42 AM</time></div>
+              <div class="chat-line preview"><span>See you in the group chat 🙌</span></div>
+            </div>
+          </a>
+          <a class="chat-item" href="#conversation">
+            <div class="avatar avatar-group" aria-hidden="true">👥</div>
+            <div class="chat-copy">
+              <div class="chat-line"><strong>DevSecOps Group</strong><time>9:18 AM</time></div>
+              <div class="chat-line preview"><span>ENG:Mostafa Yehia: Update is ready</span><span class="unread">2</span></div>
+            </div>
+          </a>
+          <a class="chat-item selected" href="#conversation">
+            <div class="avatar avatar-mostafa" aria-hidden="true">M</div>
+            <div class="chat-copy">
+              <div class="chat-line"><strong>ENG:Mostafa Yehia</strong><time>10:42 AM</time></div>
+              <div class="chat-line preview"><span>{{ my_message | e }}</span><span class="read-check">✓✓</span></div>
+            </div>
+          </a>
+          <a class="chat-item" href="#conversation">
+            <div class="avatar avatar-elkholy" aria-hidden="true">E</div>
+            <div class="chat-copy">
+              <div class="chat-line"><strong>ElKholy</strong><time>Yesterday</time></div>
+              <div class="chat-line preview"><span>I'll check the stylesheet.</span></div>
+            </div>
+          </a>
+          <a class="chat-item" href="#conversation">
+            <div class="avatar avatar-omar" aria-hidden="true">O</div>
+            <div class="chat-copy">
+              <div class="chat-line"><strong>Omar</strong><time>Tuesday</time></div>
+              <div class="chat-line preview"><span>Looks good to me 🙌</span></div>
+            </div>
+          </a>
+        </nav>
+        <p class="deployment-note">Served by {{ inventory_hostname | e }}</p>
+      </aside>
+
+      <section class="conversation" id="conversation" aria-label="Conversation with ENG:Mostafa Yehia">
+        <header class="conversation-top">
+          <div class="avatar avatar-mostafa" aria-hidden="true">M</div>
+          <div class="contact">
+            <strong>ENG:Mostafa Yehia</strong>
+            <span>online</span>
+          </div>
+          <nav class="conversation-actions" aria-label="Conversation actions">
+            <a href="#" aria-label="Search conversation">⌕</a>
+            <a href="#" aria-label="More options">⋮</a>
+          </nav>
+        </header>
+
+        <div class="messages">
+          <div class="date-pill">TODAY</div>
+          <p class="message incoming">Hi Hamada! How did your Final Lab go?<time>10:36 AM</time></p>
+          <p class="message incoming">Were you able to complete it successfully?<time>10:38 AM</time></p>
+          <p class="message outgoing">{{ my_message | e }}<time>10:42 AM <span class="read-check">✓✓</span></time></p>
+        </div>
+
+        <form class="composer" aria-label="Message composer">
+          <button type="button" aria-label="Add attachment">＋</button>
+          <input type="text" placeholder="Type a message" aria-label="Type a message">
+          <button class="send-button" type="button" aria-label="Send message">➤</button>
+        </form>
+      </section>
+    </main>
+  </body>
+</html>
